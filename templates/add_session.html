@@ -1,33 +1,36 @@
-
+<!-- templates/add_session.html -->
+<!-- This page contains the form to add a session for an existing patient. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add New Session for {{ patient.name }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <div class="container">
+        <!-- The patient's name is dynamically inserted here -->
         <h1>Add New Session for {{ patient.name }}</h1>
-        <form method="POST">
-            <label for="primary_diagnosis">Primary Diagnosis*:</label>
-            <textarea id="primary_diagnosis" name="primary_diagnosis" rows="3" required></textarea>
+        <form method="POST" action="{{ url_for('add_session', patient_id=patient.id) }}">
+            <label for="primary_diagnosis">Primary Diagnosis*:</label><br>
+            <textarea id="primary_diagnosis" name="primary_diagnosis" rows="4" cols="50" required></textarea><br><br>
+            
+            <label for="secondary_diagnosis">Secondary Diagnosis:</label><br>
+            <textarea id="secondary_diagnosis" name="secondary_diagnosis" rows="4" cols="50"></textarea><br><br>
+            
+            <label for="tertiary_diagnosis">Tertiary Diagnosis:</label><br>
+            <textarea id="tertiary_diagnosis" name="tertiary_diagnosis" rows="4" cols="50"></textarea><br><br>
+            
+            <label for="assessment_done">Assessment Done:</label><br>
+            <textarea id="assessment_done" name="assessment_done" rows="4" cols="50"></textarea><br><br>
+            
+            <label for="therapy_given">Therapy Given:</label><br>
+            <textarea id="therapy_given" name="therapy_given" rows="4" cols="50"></textarea><br><br>
 
-            <label for="secondary_diagnosis">Secondary Diagnosis:</label>
-            <textarea id="secondary_diagnosis" name="secondary_diagnosis" rows="3"></textarea>
-
-            <label for="tertiary_diagnosis">Tertiary Diagnosis:</label>
-            <textarea id="tertiary_diagnosis" name="tertiary_diagnosis" rows="3"></textarea>
-
-            <label for="assessment_done">Assessment Done:</label>
-            <textarea id="assessment_done" name="assessment_done" rows="3"></textarea>
-
-            <label for="therapy_given">Therapy Given:</label>
-            <textarea id="therapy_given" name="therapy_given" rows="3"></textarea>
-
-            <label for="progress_note">Progress Note:</label>
-            <textarea id="progress_note" name="progress_note" rows="3"></textarea>
-
+            <label for="progress_note">Progress Note:</label><br>
+            <textarea id="progress_note" name="progress_note" rows="4" cols="50"></textarea><br><br>
+            
             <button type="submit">Submit</button>
             <a href="{{ url_for('index') }}" class="button">Cancel</a>
         </form>

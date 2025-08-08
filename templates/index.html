@@ -1,9 +1,11 @@
-
+<!-- templates/index.html -->
+<!-- This is the main page that lists all patients and provides a search and export function. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Patient List</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Therapist App</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -12,8 +14,9 @@
         <div class="controls">
             <a href="{{ url_for('add_patient') }}" class="button">Add New Patient</a>
             <a href="{{ url_for('export_excel') }}" class="button">Export to Excel</a>
-            <input type="text" id="patientSearch" placeholder="Search by patient name...">
+            <input type="text" id="patientSearch" onkeyup="searchTable()" placeholder="Search by patient name...">
         </div>
+        
         <table id="patientTable">
             <thead>
                 <tr>
@@ -26,36 +29,53 @@
                 </tr>
             </thead>
             <tbody>
+                <!-- Jinja2 templating to loop through the patients list passed from the backend -->
                 {% for patient in patients %}
                 <tr>
                     <td>{{ patient.name }}</td>
                     <td>{{ patient.gender or 'N/A' }}</td>
                     <td>
+                        <!-- Calculate age dynamically in the template -->
                         {% if patient.dob and patient.last_session_date %}
                             {% set age = (patient.last_session_date.year - patient.dob.year) - ((patient.last_session_date.month, patient.last_session_date.day) < (patient.dob.month, patient.dob.day)) %}
                             {{ age }}
-                        {% else %} N/A {% endif %}
+                        {% else %}
+                            N/A
+                        {% endif %}
                     </td>
-                    <td>
-                        {% set last_session = (sessions | selectattr('patient_id', 'equalto', patient.id) | selectattr('date', 'equalto', patient.last_session_date) | list | first) %}
-                        {{ last_session.primary_diagnosis if last_session else 'N/A' }}
-                    </td>
+                    <td>{{ patient.last_session_primary_diagnosis or 'N/A' }}</td>
                     <td>{{ patient.last_session_date or 'N/A' }}</td>
-                    <td><a href="{{ url_for('add_session', patient_id=patient.id) }}" class="button">Add Session</a></td>
+                    <td>
+                        <!-- Link to add a new session for this specific patient -->
+                        <a href="{{ url_for('add_session', patient_id=patient.id) }}">Add Session</a>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+
+    <!-- JavaScript function for the live search feature -->
     <script>
-        document.getElementById('patientSearch').addEventListener('keyup', function () {
-            const filter = this.value.toLowerCase();
-            const rows = document.querySelectorAll('#patientTable tbody tr');
-            rows.forEach(row => {
-                const name = row.cells[0].textContent.toLowerCase();
-                row.style.display = name.includes(filter) ? '' : 'none';
-            });
-        });
+        function searchTable() {
+            var input, filter, table, tr, td, i, txtValue;
+            input = document.getElementById("patientSearch");
+            filter = input.value.toUpperCase();
+            table = document.getElementById("patientTable");
+            tr = table.getElementsByTagName("tr");
+            // Loop through all table rows, and hide those who don't match the search query
+            for (i = 1; i < tr.length; i++) {
+                td = tr[i].getElementsByTagName("td")[0]; // Get the Name column
+                if (td) {
+                    txtValue = td.textContent || td.innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
     </script>
 </body>
 </html>
